@@ -105,7 +105,7 @@ const routeRadios = $$('input[name="campaignRoute"]');
 let currentUser = null;
 let currentProfile = null;
 let currentWalletBalance = 0;
-let selectedTopUpAmount = 10;
+let selectedTopUpAmount = 30;
 let countdownInterval = null;
 let parsedCampaignNumbers = [];
 let selectedSourceFileName = "";
@@ -542,14 +542,14 @@ function normalizeMinimumTopUpCopy() {
   modal.querySelectorAll(".form-help, .form-hint, small, p, span").forEach((node) => {
     if (node.children.length > 0) return;
     const text = String(node.textContent || "").trim();
-    if (/minimum\s+(?:top[- ]?up|recharge|topup)\s+amount\s*:?\s*\$?\s*1(?:\.00)?\.?/i.test(text)) {
-      node.textContent = "Minimum top-up amount: 10 USDT.";
+    if (/minimum\s+(?:top[- ]?up|recharge|topup)\s+amount\s*:?/i.test(text)) {
+      node.textContent = "Minimum top-up amount: 30 USDT.";
     }
   });
   const custom = $("customTopUpAmount");
   if (custom) {
-    custom.min = "10";
-    custom.placeholder = "Minimum 10 USDT";
+    custom.min = "30";
+    custom.placeholder = "Minimum 30 USDT";
   }
 }
 
@@ -566,9 +566,9 @@ function ensureCustomAmountUI() {
     <label for="customTopUpAmount" class="portal-label">Custom Amount</label>
     <div style="position:relative;display:flex;align-items:center;">
       <span style="position:absolute;left:13px;color:#7b8798;font-weight:800;">$</span>
-      <input id="customTopUpAmount" class="portal-input" type="number" min="10" step="0.01" placeholder="Minimum 10 USDT" style="padding-left:28px;" />
+      <input id="customTopUpAmount" class="portal-input" type="number" min="30" step="0.01" placeholder="Minimum 30 USDT" style="padding-left:28px;" />
     </div>
-    <div class="form-help">Minimum recharge is 10 USDT.</div>`;
+    <div class="form-help">Minimum recharge is 30 USDT.</div>`;
 
   tierPills.insertAdjacentElement("afterend", wrapper);
   normalizeMinimumTopUpCopy();
@@ -580,10 +580,10 @@ function ensureCustomAmountUI() {
     selectedTopUpAmount = amount;
     $(".tier-pill").forEach((pill) => pill.classList.remove("active"));
     if (els.usdtAmountDisplay) {
-      els.usdtAmountDisplay.textContent = Number.isFinite(amount) ? money(amount) : "Enter 10+ USDT";
+      els.usdtAmountDisplay.textContent = Number.isFinite(amount) ? money(amount) : "Enter 30+ USDT";
     }
-    event.target.setCustomValidity(raw !== "" && (!Number.isFinite(amount) || amount < 10)
-      ? "Minimum top-up amount is 10 USDT."
+    event.target.setCustomValidity(raw !== "" && (!Number.isFinite(amount) || amount < 30)
+      ? "Minimum top-up amount is 30 USDT."
       : "");
   });
 }
@@ -640,7 +640,7 @@ $$(".tier-pill").forEach((pill) => {
   pill.addEventListener("click", () => {
     $$(".tier-pill").forEach((item) => item.classList.remove("active"));
     pill.classList.add("active");
-    selectedTopUpAmount = Number(pill.dataset.amount) || 10;
+    selectedTopUpAmount = Number(pill.dataset.amount) || 30;
     const custom = $("customTopUpAmount");
     if (custom) custom.value = "";
     if (els.usdtAmountDisplay) els.usdtAmountDisplay.textContent = money(selectedTopUpAmount);
@@ -670,17 +670,17 @@ els.btnSubmitPaid?.addEventListener("click", async () => {
   }
   const txHash = els.usdtTxHash?.value.trim() || "";
 
-  if (customRaw !== "" && (!Number.isFinite(customValue) || customValue < 10)) {
-    customInput?.setCustomValidity("Minimum top-up amount is 10 USDT.");
+  if (customRaw !== "" && (!Number.isFinite(customValue) || customValue < 30)) {
+    customInput?.setCustomValidity("Minimum top-up amount is 30 USDT.");
     customInput?.reportValidity();
-    showToast("Minimum recharge is 10 USDT. Requests below 10 cannot be submitted.", "error");
+    showToast("Minimum recharge is 30 USDT. Requests below 30 cannot be submitted.", "error");
     customInput?.focus();
     return;
   }
   customInput?.setCustomValidity("");
 
-  if (!Number.isFinite(selectedTopUpAmount) || selectedTopUpAmount < 10) {
-    showToast("Minimum recharge is 10 USDT. Enter at least 10.", "error");
+  if (!Number.isFinite(selectedTopUpAmount) || selectedTopUpAmount < 30) {
+    showToast("Minimum recharge is 30 USDT. Enter at least 30.", "error");
     return;
   }
 
