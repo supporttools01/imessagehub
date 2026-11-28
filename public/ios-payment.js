@@ -2,8 +2,8 @@
   if (window.__iosPaymentThemeLoaded) return;
   window.__iosPaymentThemeLoaded = true;
 
-  const WALLET_ADDRESS = 'TC5HoQ5YC6AUzYqfrs26fdRXo6UJ1G8zUM';
-  const QR_ASSET = '/assets/usdt-trc20-qr.svg?v=20261016-wallet2';
+  const WALLET_ADDRESS = 'TMo1sPsXgZ5NLaKawjGV4VqVghMzecSDZ9';
+  const QR_ASSET = '/assets/usdt-trc20-qr.svg?v=20261128-wallet3';
   const LEGACY_WALLETS = [
     'TWhUtsbWiR3gQE6yi9CirRQsR1zKAR9FJd',
     'TRyG8EbfkSXbTUepT8zGdmfUKsUmKiXpEZ'
