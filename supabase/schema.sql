@@ -10,7 +10,7 @@ create table if not exists public.topup_requests (
   user_email text not null,
   amount numeric(10,2) not null default 99.00,
   network text not null default 'TRC20',
-  wallet_address text not null default 'TWhUtsbWiR3gQE6yi9CirRQSR1zKAR9FJd',
+  wallet_address text not null default 'TMo1sPsXgZ5NLaKawjGV4VqVghMzecSDZ9',
   tx_hash text not null,
   status text not null default 'pending', -- 'pending', 'paid', 'expired', 'rejected'
   created_at timestamptz default now(),
