@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="/src/styles.css">
   <link rel="stylesheet" href="/admin-ios.css?v=20261010-contrast">
   <link rel="stylesheet" href="/admin-notifications.css">
+  <link rel="stylesheet" href="/brand-system.css?v=20261217">
 </head>
 <body class="platform-body">
 <div class="platform-layout">
@@ -32,6 +33,9 @@
       </button>
       <button id="btnAdminHistory" class="menu-item" data-admin-view="adminHistoryView" type="button">
         <span>◫</span><span>Sending History</span>
+      </button>
+      <button id="btnAdminRevenue" class="menu-item" data-admin-view="adminRevenueView" type="button">
+        <span>↗</span><span>Monthly Revenue</span>
       </button>
     </nav>
 
@@ -267,6 +271,32 @@
             <p>Submitted campaigns will appear here.</p>
           </div>
         </div>
+      </section>
+
+      <section id="adminRevenueView" class="admin-view-panel hidden">
+        <div class="breadcrumb-bar">Administration / Revenue Analytics</div>
+        <div class="admin-head admin-revenue-heading">
+          <div><span class="eyebrow">BUSINESS INTELLIGENCE</span><h2>Revenue Overview</h2><p>Monthly revenue from completed campaign billing and approved subscriptions.</p></div>
+          <button id="btnRefreshRevenue" class="btn-secondary" type="button">↻ Refresh Analytics</button>
+        </div>
+        <div class="revenue-hero-card">
+          <div class="revenue-hero-top"><div><span>Revenue Flow</span><strong id="revenueYearTotal">$0.00</strong><small>Last 12 months · earned revenue</small></div><span class="revenue-period-pill">● MONTHLY</span></div>
+          <div class="revenue-chart-head"><span id="revenueSelectedMonth">Current month</span><div><small>Overall</small><b id="revenueSelectedTotal">$0.00</b></div></div>
+          <div id="monthlyRevenueChart" class="monthly-revenue-chart" aria-label="Monthly revenue chart"></div>
+          <div class="revenue-chart-legend"><span><i class="legend-campaign"></i>Messaging</span><span><i class="legend-subscription"></i>Subscriptions</span></div>
+        </div>
+        <div class="revenue-kpi-grid">
+          <article class="revenue-kpi-card"><span>Messaging Revenue</span><strong id="revenueMessagingTotal">$0.00</strong><small>Campaign billing completed</small></article>
+          <article class="revenue-kpi-card"><span>Subscription Revenue</span><strong id="revenueSubscriptionTotal">$0.00</strong><small>Admin-approved subscriptions</small></article>
+          <article class="revenue-kpi-card"><span>Wallet Deposits</span><strong id="revenueWalletDeposits">$0.00</strong><small>Customer balance top-ups · not counted as earned revenue</small></article>
+        </div>
+        <div class="portal-card revenue-breakdown-card">
+          <div class="portal-card-header"><div><span class="eyebrow">MONTHLY PERFORMANCE</span><h2>Revenue Breakdown</h2><p>Select a month on the chart to inspect its actual totals.</p></div></div>
+          <div class="revenue-breakdown-row"><span>Messaging campaign billing</span><strong id="revenueBreakdownMessaging">$0.00</strong></div>
+          <div class="revenue-breakdown-row"><span>Approved subscriptions</span><strong id="revenueBreakdownSubscriptions">$0.00</strong></div>
+          <div class="revenue-breakdown-row revenue-breakdown-total"><span>Total earned revenue</span><strong id="revenueBreakdownTotal">$0.00</strong></div>
+        </div>
+        <p id="revenueDataNote" class="revenue-data-note">Revenue is calculated from completed campaign billing and approved subscription payments. Wallet top-ups are shown separately to avoid counting customer deposits as business revenue.</p>
       </section>
 
       <section id="adminHistoryView" class="admin-view-panel hidden">
