@@ -983,11 +983,20 @@ function renderOutboxRecords(records) {
 function applyOutboxFilters() {
   const fromValue = els.outboxFromDate?.value;
   const toValue = els.outboxToDate?.value;
-  const fromTime = fromValue ? new Date(fromValue).getTime() : null;
-  const toTime = toValue ? new Date(toValue).getTime() : null;
+  const fromDate = fromValue ? new Date(fromValue) : null;
+  const toDate = toValue ? new Date(toValue) : null;
+  const fromTime = fromDate && !Number.isNaN(fromDate.getTime()) ? fromDate.getTime() : null;
+  // datetime-local values are minute-precision; include the complete selected minute.
+  const toTime = toDate && !Number.isNaN(toDate.getTime()) ? toDate.getTime() + 59999 : null;
   const selectedStatus = els.outboxStatusFilter?.value || "all";
 
-  if (fromTime && toTime && fromTime > toTime) {
+  if ((fromValue && fromTime === null) || (toValue && toTime === null)) {
+    if (els.outboxFilterMessage) els.outboxFilterMessage.textContent = "Please select valid From and To date/time values.";
+    showToast("Please select valid date and time values.", "error");
+    return;
+  }
+
+  if (fromTime !== null && toTime !== null && fromTime > toTime) {
     if (els.outboxFilterMessage) els.outboxFilterMessage.textContent = "The From date must be earlier than the To date.";
     showToast("Please select a valid date range.", "error");
     return;
@@ -998,7 +1007,9 @@ function applyOutboxFilters() {
     const rawStatus = String(record.status || "pending").toLowerCase();
     const statusKey = ["pending", "sending", "processing", "approved"].includes(rawStatus) ? "submitted" : rawStatus;
     const matchesDate = (!fromTime || createdTime >= fromTime) && (!toTime || createdTime <= toTime);
-    const matchesStatus = selectedStatus === "all" || statusKey === selectedStatus;
+    const matchesStatus = selectedStatus === "all"
+      || statusKey === selectedStatus
+      || (selectedStatus === "sent" && statusKey === "delivered");
     return matchesDate && matchesStatus;
   });
 
