@@ -890,10 +890,10 @@ function renderOutboxSummary(records) {
     const label = outboxStatusLabel(record.status);
     totals.total += 1;
     if (["Sent Successfully", "Delivered"].includes(label)) totals.charges += outboxRecordCost(record);
-    if (label === "Sent Successfully") totals.sent += 1;
-    else if (label === "Delivered") totals.delivered += 1;
+    if (label === "Sent Successfully" || label === "Delivered") totals.sent += 1;
+    if (label === "Delivered") totals.delivered += 1;
     else if (label === "Failed") totals.failed += 1;
-    else totals.submitted += 1;
+    else if (label !== "Sent Successfully") totals.submitted += 1;
     return totals;
   }, { total: 0, submitted: 0, sent: 0, delivered: 0, failed: 0, charges: 0 });
 
@@ -926,7 +926,9 @@ function renderOutboxRecords(records) {
       const total = Math.max(0, Number(campaign.total_recipients || campaign.recipient_count) || 0);
       const delivered = Math.max(0, Number(campaign.delivered_count) || 0);
       const failed = Math.max(0, Number(campaign.failed_count) || 0);
-      const sent = Math.max(0, Number(campaign.sent_count) || 0);
+      // "Sent" is the provider-accepted total; delivered is a subset of sent.
+      const sentPendingDelivery = Math.max(0, Number(campaign.sent_count) || 0);
+      const sent = delivered + sentPendingDelivery;
       const finalized = ["sent", "completed"].includes(String(campaign.status || "").toLowerCase());
       const deliveredPct = total ? Math.min(100, delivered / total * 100) : 0;
       const failedPct = total ? Math.min(100, failed / total * 100) : 0;
@@ -943,7 +945,7 @@ function renderOutboxRecords(records) {
             <span style="font-size:12px;color:#334155;"><b>${total.toLocaleString()}</b> Total</span>
             <span style="font-size:12px;color:#15803d;"><b>${delivered.toLocaleString()}</b> Delivered · <b>${deliveredPct.toFixed(1)}%</b></span>
             <span style="font-size:12px;color:#dc2626;"><b>${failed.toLocaleString()}</b> Failed · <b>${failedPct.toFixed(1)}%</b></span>
-            <span style="font-size:12px;color:#475569;"><b>${sent.toLocaleString()}</b> Sent · <b>${sentPct.toFixed(1)}%</b></span>
+            <span style="font-size:12px;color:#475569;"><b>${sent.toLocaleString()}</b> Sent · <b>${sentPct.toFixed(1)}%</b> (includes delivered)</span>
           </div>
           <div role="img" aria-label="Delivery ${deliveredPct.toFixed(1)} percent, failed ${failedPct.toFixed(1)} percent, sent ${sentPct.toFixed(1)} percent" style="height:9px;border-radius:99px;overflow:hidden;background:#e2e8f0;display:flex;">
             <span style="width:${deliveredPct}%;background:#16a34a;"></span>
@@ -1054,39 +1056,54 @@ async function loadOutboxRecords() {
     return applyOutboxFilters();
   }
 
-  const { data, error } = await supabase
-    .from("campaign_messages")
-    .select(`
-      id,
-      campaign_id,
-      phone,
-      status,
-      created_at,
-      campaigns!inner (
-        id,
-        route_id,
-        sender_id,
-        total_cost,
-        total_recipients,
-        recipient_count,
-        delivered_count,
-        failed_count,
-        sent_count,
-        status,
-        created_at
-      )
-    `)
-    .eq("user_id", currentUser.id)
-    .order("created_at", { ascending: false })
-    .limit(1000);
+  // Supabase/PostgREST commonly caps a response at 1,000 rows.
+  // Fetch in ordered pages so large campaigns are never silently truncated.
+  const pageSize = 1000;
+  const allRecords = [];
+  let from = 0;
 
-  if (error) {
+  try {
+    while (true) {
+      const { data, error } = await supabase
+        .from("campaign_messages")
+        .select(`
+          id,
+          campaign_id,
+          phone,
+          status,
+          created_at,
+          campaigns!inner (
+            id,
+            route_id,
+            sender_id,
+            total_cost,
+            total_recipients,
+            recipient_count,
+            delivered_count,
+            failed_count,
+            sent_count,
+            status,
+            created_at
+          )
+        `)
+        .eq("user_id", currentUser.id)
+        .order("created_at", { ascending: false })
+        .order("id", { ascending: false })
+        .range(from, from + pageSize - 1);
+
+      if (error) throw error;
+      const page = data || [];
+      allRecords.push(...page);
+      if (page.length < pageSize) break;
+      from += pageSize;
+    }
+  } catch (error) {
     console.error("Outbox lookup error:", error);
-    showToast("Unable to load Outbox records.", "error");
+    showToast("Unable to load all Outbox records. Please refresh.", "error");
     return;
   }
 
-  outboxRecordsCache = data || [];
+  outboxRecordsCache = allRecords;
   renderMessageActivityChart(outboxRecordsCache);
   applyOutboxFilters();
 }
