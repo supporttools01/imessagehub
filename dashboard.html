@@ -359,92 +359,7 @@
         </div>
 
 
-              <!-- ================= SUBSCRIPTION ================= -->
-      <section id="viewSubscription" class="view-panel hidden subscription-page">
-        <div class="subscription-page-shell">
-          <div class="subscription-page-heading">
-            <span class="subscription-kicker">IMESSAGE HUB · MEMBERSHIP</span>
-            <h1>Your workspace.<br><span>Without limits.</span></h1>
-            <p>Keep your messaging operations running with uninterrupted premium access.</p>
-          </div>
-          <div class="subscription-layout">
-            <article class="subscription-plan-card">
-              <div class="subscription-plan-top">
-                <span class="subscription-plan-label">PREMIUM ACCESS</span>
-                <span class="subscription-plan-chip"><i></i> 30-DAY PLAN</span>
-              </div>
-              <div class="subscription-plan-price"><span class="currency">USDT</span><strong>49</strong><span class="period">/ 30 days</span></div>
-              <p class="subscription-plan-description">One simple plan for your complete iMessage Hub workspace.</p>
-              <ul class="subscription-benefits">
-                <li><span>✓</span> Full messaging workspace access</li>
-                <li><span>✓</span> Campaigns, outbox and reports</li>
-                <li><span>✓</span> Wallet and account dashboard</li>
-                <li><span>✓</span> Renewals extend your active plan</li>
-                <li><span>✓</span> Admin-verified payment protection</li>
-              </ul>
-              <button id="btnSubscribeNow" class="subscription-cta" type="button">Get started <span>↗</span></button>
-              <div class="subscription-secure-note"><span>✦</span> Secure USDT TRC20 payment · Admin approval required</div>
-              <div class="subscription-card-glow" aria-hidden="true"></div>
-            </article>
-            <aside class="subscription-plan-side">
-              <section class="subscription-status-card" aria-live="polite">
-                <div class="subscription-status-head">
-                  <div><span class="subscription-kicker">YOUR PLAN</span><h3 id="subscriptionStatusTitle">Checking subscription…</h3></div>
-                  <span id="subscriptionStatusBadge" class="subscription-state-badge">LOADING</span>
-                </div>
-                <div class="subscription-countdown"><strong id="subscriptionDaysRemaining">—</strong><span>days remaining</span></div>
-                <div class="subscription-progress"><i id="subscriptionProgressBar"></i></div>
-                <p id="subscriptionStatusNote">Your subscription status will appear here.</p>
-              </section>
-              <section class="subscription-how-card">
-                <span class="subscription-kicker">HOW IT WORKS</span>
-                <div class="subscription-step"><b>01</b><div><strong>Make payment</strong><p>Send 49 USDT using the TRC20 network.</p></div></div>
-                <div class="subscription-step"><b>02</b><div><strong>Submit transaction ID</strong><p>Paste your transaction hash in the secure payment form.</p></div></div>
-                <div class="subscription-step"><b>03</b><div><strong>Get activated</strong><p>Your 30-day access starts after admin approval.</p></div></div>
-              </section>
-            </aside>
-          </div>
-          <p class="subscription-page-footnote">Your current access and payment status are always shown here. Please allow admin verification before your plan is activated.</p>
-        </div>
-      </section>
-
-<div id="subscriptionPaymentModal" class="modal-overlay hidden">
-  <div class="modal-card">
-    <button id="closeSubscriptionModal" class="modal-close" type="button" aria-label="Close">×</button>
-    <div class="modal-header">
-      <span class="eyebrow">SUBSCRIPTION</span>
-      <h2>Buy Subscription</h2>
-      <p>Submit a USDT payment for 30 days of iMessage Hub access.</p>
-    </div>
-    <div class="payment-summary">
-      <span>Subscription amount · 30 days</span>
-      <strong>49.00 USDT</strong>
-    </div>
-    <div class="form-section">
-      <label class="portal-label" for="subscriptionWalletAddress">USDT TRC20 Wallet</label>
-      <div class="copy-field">
-        <input id="subscriptionWalletAddress" class="portal-input" type="text" value="TWhUtsbWiR3gQE6yi9CirRQsR1zKAR9FJd" readonly>
-        <button id="copySubscriptionWallet" class="btn-secondary" type="button">Copy</button>
-      </div>
-      <div class="form-help" style="margin-top:8px;">Only send USDT on the TRON (TRC20) network to this address. Other networks or assets may be lost.</div>
-    </div>
-    <div class="form-section">
-      <label class="portal-label" for="subscriptionUserEmail">Email</label>
-      <input id="subscriptionUserEmail" class="portal-input" type="email" readonly>
-    </div>
-    <div class="form-section">
-      <label class="portal-label" for="subscriptionTxHash">TRC20 Transaction Hash / TxID</label>
-      <input id="subscriptionTxHash" class="portal-input" type="text" placeholder="Paste transaction hash" autocomplete="off">
-    </div>
-    <div class="modal-actions">
-      <button id="cancelSubscriptionModal" class="btn-secondary" type="button">Cancel</button>
-      <button id="submitSubscriptionPayment" class="btn-primary" type="button">PAID · SUBMIT</button>
-    </div>
-    <p class="form-help">Your 30-day subscription starts only after the admin verifies and approves your payment.</p>
-  </div>
-</div>
-
-        <!-- ACCOUNT STATUS -->
+              <!-- ACCOUNT STATUS -->
         <div class="credential-cards-grid">
 
           <div class="cred-card">
@@ -610,7 +525,93 @@
       </section>
 
 
-      <!-- ================= NEW CAMPAIGN ================= -->
+      <!-- ================= SUBSCRIPTION ================= -->
+      <section id="viewSubscription" class="view-panel hidden subscription-page">
+        <div class="subscription-page-shell">
+          <div class="subscription-page-heading">
+            <span class="subscription-kicker">IMESSAGE HUB · MEMBERSHIP</span>
+            <h1>Your workspace.<br><span>Without limits.</span></h1>
+            <p>Keep your messaging operations running with uninterrupted premium access.</p>
+          </div>
+          <div class="subscription-layout">
+            <article class="subscription-plan-card">
+              <div class="subscription-plan-top">
+                <span class="subscription-plan-label">PREMIUM ACCESS</span>
+                <span class="subscription-plan-chip"><i></i> 30-DAY PLAN</span>
+              </div>
+              <div class="subscription-plan-price"><span class="currency">USDT</span><strong>49</strong><span class="period">/ 30 days</span></div>
+              <p class="subscription-plan-description">One simple plan for your complete iMessage Hub workspace.</p>
+              <ul class="subscription-benefits">
+                <li><span>✓</span> Full messaging workspace access</li>
+                <li><span>✓</span> Campaigns, outbox and reports</li>
+                <li><span>✓</span> Wallet and account dashboard</li>
+                <li><span>✓</span> Renewals extend your active plan</li>
+                <li><span>✓</span> Admin-verified payment protection</li>
+              </ul>
+              <button id="btnSubscribeNow" class="subscription-cta" type="button">Get started <span>↗</span></button>
+              <div class="subscription-secure-note"><span>✦</span> Secure USDT TRC20 payment · Admin approval required</div>
+              <div class="subscription-card-glow" aria-hidden="true"></div>
+            </article>
+            <aside class="subscription-plan-side">
+              <section class="subscription-status-card" aria-live="polite">
+                <div class="subscription-status-head">
+                  <div><span class="subscription-kicker">YOUR PLAN</span><h3 id="subscriptionStatusTitle">Checking subscription…</h3></div>
+                  <span id="subscriptionStatusBadge" class="subscription-state-badge">LOADING</span>
+                </div>
+                <div class="subscription-countdown"><strong id="subscriptionDaysRemaining">—</strong><span>days remaining</span></div>
+                <div class="subscription-progress"><i id="subscriptionProgressBar"></i></div>
+                <p id="subscriptionStatusNote">Your subscription status will appear here.</p>
+              </section>
+              <section class="subscription-how-card">
+                <span class="subscription-kicker">HOW IT WORKS</span>
+                <div class="subscription-step"><b>01</b><div><strong>Make payment</strong><p>Send 49 USDT using the TRC20 network.</p></div></div>
+                <div class="subscription-step"><b>02</b><div><strong>Submit transaction ID</strong><p>Paste your transaction hash in the secure payment form.</p></div></div>
+                <div class="subscription-step"><b>03</b><div><strong>Get activated</strong><p>Your 30-day access starts after admin approval.</p></div></div>
+              </section>
+            </aside>
+          </div>
+          <p class="subscription-page-footnote">Your current access and payment status are always shown here. Please allow admin verification before your plan is activated.</p>
+        </div>
+      </section>
+
+<div id="subscriptionPaymentModal" class="modal-overlay hidden">
+  <div class="modal-card">
+    <button id="closeSubscriptionModal" class="modal-close" type="button" aria-label="Close">×</button>
+    <div class="modal-header">
+      <span class="eyebrow">SUBSCRIPTION</span>
+      <h2>Buy Subscription</h2>
+      <p>Submit a USDT payment for 30 days of iMessage Hub access.</p>
+    </div>
+    <div class="payment-summary">
+      <span>Subscription amount · 30 days</span>
+      <strong>49.00 USDT</strong>
+    </div>
+    <div class="form-section">
+      <label class="portal-label" for="subscriptionWalletAddress">USDT TRC20 Wallet</label>
+      <div class="copy-field">
+        <input id="subscriptionWalletAddress" class="portal-input" type="text" value="TWhUtsbWiR3gQE6yi9CirRQsR1zKAR9FJd" readonly>
+        <button id="copySubscriptionWallet" class="btn-secondary" type="button">Copy</button>
+      </div>
+      <div class="form-help" style="margin-top:8px;">Only send USDT on the TRON (TRC20) network to this address. Other networks or assets may be lost.</div>
+    </div>
+    <div class="form-section">
+      <label class="portal-label" for="subscriptionUserEmail">Email</label>
+      <input id="subscriptionUserEmail" class="portal-input" type="email" readonly>
+    </div>
+    <div class="form-section">
+      <label class="portal-label" for="subscriptionTxHash">TRC20 Transaction Hash / TxID</label>
+      <input id="subscriptionTxHash" class="portal-input" type="text" placeholder="Paste transaction hash" autocomplete="off">
+    </div>
+    <div class="modal-actions">
+      <button id="cancelSubscriptionModal" class="btn-secondary" type="button">Cancel</button>
+      <button id="submitSubscriptionPayment" class="btn-primary" type="button">PAID · SUBMIT</button>
+    </div>
+    <p class="form-help">Your 30-day subscription starts only after the admin verifies and approves your payment.</p>
+  </div>
+</div>
+
+        
+<!-- ================= NEW CAMPAIGN ================= -->
       <section
         id="viewNewCampaign"
         class="view-panel hidden"
