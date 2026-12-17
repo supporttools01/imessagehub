@@ -66,6 +66,11 @@
         <span>Top Up Balance</span>
       </button>
 
+      <button class="menu-item" id="btnSidebarSubscription" type="button">
+        <span class="menu-icon">✦</span>
+        <span>Subscription</span>
+      </button>
+
       <button class="menu-item" data-view="viewPaymentHistory" type="button">
         <span class="menu-icon">◷</span>
         <span>Payment History</span>
@@ -374,18 +379,38 @@
   <p id="subscriptionStatusNote">Your subscription status will appear here.</p>
 </section>
 <div id="subscriptionPaymentModal" class="modal-overlay hidden">
-  <div class="modal-card subscription-payment-modal">
+  <div class="modal-card">
     <button id="closeSubscriptionModal" class="modal-close" type="button" aria-label="Close">×</button>
-    <span class="subscription-kicker">SECURE CHECKOUT · TRC20</span>
-    <h2>Activate 30 days</h2><p>Send exactly <strong>49 USDT</strong> using the TRON (TRC20) network.</p>
-    <div class="subscription-checkout-price"><strong>49</strong><span>USDT</span><small>30 days of access</small></div>
-    <label class="portal-label" for="subscriptionWalletAddress">USDT TRC20 wallet</label>
-    <div class="copy-field"><input id="subscriptionWalletAddress" class="portal-input" value="TWhUtsbWiR3gQE6yi9CirRQsR1zKAR9FJd" readonly><button id="copySubscriptionWallet" class="btn-secondary" type="button">Copy</button></div>
-    <p class="form-help">Please use only the TRC20 network. Other networks may result in lost funds.</p>
-    <label class="portal-label" for="subscriptionTxHash">Transaction hash / TxID</label>
-    <input id="subscriptionTxHash" class="portal-input" placeholder="Paste your transaction hash" autocomplete="off">
-    <div class="subscription-modal-actions"><button id="cancelSubscriptionModal" class="btn-secondary" type="button">Cancel</button><button id="submitSubscriptionPayment" class="subscription-cta" type="button">I have paid · Submit</button></div>
-    <p class="subscription-review-note">Your 30-day access starts only after an admin verifies and approves this payment.</p>
+    <div class="modal-header">
+      <span class="eyebrow">SUBSCRIPTION</span>
+      <h2>Buy Subscription</h2>
+      <p>Submit a USDT payment for 30 days of iMessage Hub access.</p>
+    </div>
+    <div class="payment-summary">
+      <span>Subscription amount · 30 days</span>
+      <strong>49.00 USDT</strong>
+    </div>
+    <div class="form-section">
+      <label class="portal-label" for="subscriptionWalletAddress">USDT TRC20 Wallet</label>
+      <div class="copy-field">
+        <input id="subscriptionWalletAddress" class="portal-input" type="text" value="TWhUtsbWiR3gQE6yi9CirRQsR1zKAR9FJd" readonly>
+        <button id="copySubscriptionWallet" class="btn-secondary" type="button">Copy</button>
+      </div>
+      <div class="form-help" style="margin-top:8px;">Only send USDT on the TRON (TRC20) network to this address. Other networks or assets may be lost.</div>
+    </div>
+    <div class="form-section">
+      <label class="portal-label" for="subscriptionUserEmail">Email</label>
+      <input id="subscriptionUserEmail" class="portal-input" type="email" readonly>
+    </div>
+    <div class="form-section">
+      <label class="portal-label" for="subscriptionTxHash">TRC20 Transaction Hash / TxID</label>
+      <input id="subscriptionTxHash" class="portal-input" type="text" placeholder="Paste transaction hash" autocomplete="off">
+    </div>
+    <div class="modal-actions">
+      <button id="cancelSubscriptionModal" class="btn-secondary" type="button">Cancel</button>
+      <button id="submitSubscriptionPayment" class="btn-primary" type="button">PAID · SUBMIT</button>
+    </div>
+    <p class="form-help">Your 30-day subscription starts only after the admin verifies and approves your payment.</p>
   </div>
 </div>
 
