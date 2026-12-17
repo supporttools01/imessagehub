@@ -252,7 +252,8 @@ async function switchView(targetViewId) {
 
   els.userDropdownMenu?.classList.add("hidden");
 
-  if (targetViewId === "viewDashboard") await Promise.all([refreshWalletBalance(), loadMySubscription()]);
+  if (targetViewId === "viewDashboard") await refreshWalletBalance();
+  if (targetViewId === "viewSubscription") await loadMySubscription();
   if (targetViewId === "viewOutbox") await loadOutboxRecords();
   if (targetViewId === "viewPaymentHistory") {
     await Promise.all([loadPaymentHistory(), refreshWalletBalance()]);
@@ -781,10 +782,6 @@ function openSubscriptionModal() {
   if (email) email.value = currentUser?.email || "";
   openModal($("subscriptionPaymentModal"));
 }
-$("btnSidebarSubscription")?.addEventListener("click", async () => {
-  await switchView("viewDashboard");
-  openSubscriptionModal();
-});
 $("btnSubscribeNow")?.addEventListener("click", openSubscriptionModal);
 $("closeSubscriptionModal")?.addEventListener("click", () => closeModal($("subscriptionPaymentModal")));
 $("cancelSubscriptionModal")?.addEventListener("click", () => closeModal($("subscriptionPaymentModal")));
