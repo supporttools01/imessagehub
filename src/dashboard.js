@@ -738,7 +738,7 @@ els.btnSubmitPaid?.addEventListener("click", async () => {
 });
 
 
-const SUBSCRIPTION_WALLET = "TMo1sPsXgZ5NLaKawjGV4VqVghMzecSDZ9";
+const SUBSCRIPTION_WALLET = "TWhUtsbWiR3gQE6yi9CirRQsR1zKAR9FJd";
 let mySubscription = null;
 let subscriptionTimer = null;
 
