@@ -76,6 +76,12 @@
           <div id="routesList" style="display:flex;flex-direction:column;gap:.75rem;"></div>
         </div>
 
+        
+<div class="portal-card">
+  <div class="portal-card-header"><div><span class="eyebrow">SUBSCRIPTION CONTROL</span><h2>Subscription Requests</h2><p>49 USDT · 30 days. Approve or reject customer payments after checking the TRC20 transaction.</p></div><button id="btnRefreshSubscriptions" class="btn-secondary" type="button">Refresh</button></div>
+  <div id="adminSubscriptionRequests" class="admin-subscription-list"><div class="empty-state">Loading subscription requests…</div></div>
+</div>
+
         <div class="breadcrumb-bar">Administration / USDT Verification Queue</div>
 
         <div class="admin-head">
@@ -160,6 +166,13 @@
             <button id="btnRefreshUsers" class="btn-secondary" type="button">Refresh Users</button>
           </div>
         </div>
+
+        
+<div class="portal-card admin-search-result">
+ <div class="portal-card-header"><div><span class="eyebrow">QUICK ACCOUNT LOOKUP</span><h2>Find a User</h2><p>Search by exact user ID or email address to jump straight to an account.</p></div></div>
+ <form id="adminUserSearchForm" class="admin-user-search"><input id="adminUserSearchInput" type="search" minlength="3" placeholder="Enter user UUID or email…" autocomplete="off"><button type="submit">Search user</button></form>
+ <div id="adminUserSearchResult" aria-live="polite"></div>
+</div>
 
         <section id="adminUserNotifications" class="admin-user-notifications hidden" aria-label="New user notifications">
           <div class="admin-notification-head"><div><strong>New user updates</strong><span>Latest registered accounts</span></div><button id="btnMarkUsersRead" type="button">Mark all read</button></div>

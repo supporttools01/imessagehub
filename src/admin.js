@@ -190,7 +190,7 @@ async function switchAdminView(viewId) {
   } else if (viewId === "adminHistoryView") {
     await loadAdminSendingHistory();
   } else {
-    await Promise.all([fetchRequests(), loadRoutes()]);
+    await Promise.all([fetchRequests(), loadRoutes(), loadSubscriptionRequests()]);
   }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
@@ -997,6 +997,106 @@ adminLogoutBtn?.addEventListener("click", async () => {
     await supabase?.auth.signOut();
   } finally {
     window.location.href = "index.html";
+  }
+});
+
+
+let adminSubscriptionRows = [];
+async function loadSubscriptionRequests() {
+  const root = $("adminSubscriptionRequests");
+  if (!root || !supabase) return;
+  root.innerHTML = '<div class="empty-state">Loading subscription requests…</div>';
+  try {
+    const { data, error } = await supabase.rpc("admin_subscription_requests");
+    if (error) throw error;
+    adminSubscriptionRows = data || [];
+    renderSubscriptionRequests();
+  } catch(error) {
+    console.error("Subscription requests load error:", error);
+    root.innerHTML = '<div class="empty-state">Unable to load subscription requests. Apply the subscription migration first.</div>';
+    showToast(error.message || "Could not load subscription requests.", "error");
+  }
+}
+function renderSubscriptionRequests() {
+  const root = $("adminSubscriptionRequests");
+  if (!root) return;
+  if (!adminSubscriptionRows.length) {
+    root.innerHTML = '<div class="empty-state"><div class="empty-icon">✦</div><h3>No subscription requests</h3><p>New customer payments will appear here.</p></div>';
+    return;
+  }
+  root.innerHTML = adminSubscriptionRows.map(row => {
+    const pending = row.status === "pending";
+    const days = Number(row.remaining_days || 0);
+    return `<article class="admin-subscription-card">
+      <div><strong>${escapeHtml(row.user_email || row.user_id)}</strong>
+        <span>ID: ${escapeHtml(row.user_id)}</span>
+        <small>49 USDT · 30 days · ${formatDate(row.created_at)} · ${escapeHtml(row.network || "TRC20")}</small>
+        <small>TxID: <code>${escapeHtml(row.tx_hash)}</code></small>
+        <small>Status: <b>${escapeHtml(String(row.status).toUpperCase())}</b>${row.current_expires_at ? ` · Current plan: ${days} days left · Ends ${formatDate(row.current_expires_at)}` : " · No active plan"}</small>
+      </div>
+      <div class="admin-subscription-actions">${pending ? `<button type="button" class="admin-subscription-approve" data-subscription-action="approve" data-request-id="${escapeHtml(row.id)}">Approve · +30 days</button><button type="button" class="admin-subscription-reject" data-subscription-action="reject" data-request-id="${escapeHtml(row.id)}">Reject</button>` : '<span class="status-pill">Reviewed</span>'}</div>
+    </article>`;
+  }).join("");
+}
+async function reviewSubscription(requestId, approve, button) {
+  if (!window.confirm(approve ? "Verify the payment on-chain and activate 30 days?" : "Reject this subscription request?")) return;
+  button.disabled = true;
+  const original = button.textContent;
+  button.textContent = approve ? "Approving…" : "Rejecting…";
+  try {
+    const { data, error } = await supabase.rpc("admin_review_subscription", {
+      p_request_id: requestId, p_approve: approve, p_rejection_reason: approve ? null : "Payment not verified by admin"
+    });
+    if (error) throw error;
+    showToast(approve ? "Subscription approved. 30 days have been added." : "Subscription request rejected.", "success");
+    await Promise.all([loadSubscriptionRequests(), loadUsersAndActivity()]);
+  } catch(error) {
+    console.error("Subscription review error:", error);
+    showToast(error.message || "Could not review subscription.", "error");
+    button.disabled = false;
+    button.textContent = original;
+  }
+}
+$("btnRefreshSubscriptions")?.addEventListener("click", loadSubscriptionRequests);
+document.addEventListener("click", event => {
+  const button = event.target.closest?.("[data-subscription-action]");
+  if (!button) return;
+  reviewSubscription(button.dataset.requestId, button.dataset.subscriptionAction === "approve", button);
+});
+$("adminUserSearchForm")?.addEventListener("submit", async event => {
+  event.preventDefault();
+  const input = $("adminUserSearchInput");
+  const root = $("adminUserSearchResult");
+  const query = String(input?.value || "").trim();
+  if (!query || query.length < 3) {
+    root.textContent = "Enter at least 3 characters.";
+    return;
+  }
+  root.innerHTML = '<div class="empty-state">Searching…</div>';
+  try {
+    const { data, error } = await supabase.rpc("admin_find_user", { p_query: query });
+    if (error) throw error;
+    const found = data || [];
+    if (!found.length) {
+      root.innerHTML = '<div class="empty-state">No matching user found.</div>';
+      return;
+    }
+    const user = found[0];
+    const days = Number(user.subscription_remaining_days || 0);
+    root.innerHTML = `<article class="admin-subscription-card">
+      <div><strong>${escapeHtml(user.full_name || "User")} · ${escapeHtml(user.email)}</strong>
+      <span>User ID: ${escapeHtml(user.user_id)}</span>
+      <small>Role: ${escapeHtml(user.role)} · Status: ${escapeHtml(user.status)} · Wallet: ${money(user.wallet_balance)}</small>
+      <small>Subscription: ${user.subscription_active ? `ACTIVE · ${days} days left · expires ${formatDate(user.subscription_expires_at)}` : "INACTIVE"}</small></div>
+      <div><button type="button" class="btn-secondary" data-jump-user="${escapeHtml(user.user_id)}">Show in user list</button></div>
+    </article>`;
+    root.querySelector("[data-jump-user]")?.addEventListener("click", async () => {
+      await switchAdminView("adminUsersView");
+      const match = adminUsersBody?.querySelector(`[data-user-id="${CSS.escape(user.user_id)}"]`);
+      match?.closest("tr")?.scrollIntoView({behavior:"smooth",block:"center"});
+    });
+  } catch(error) {
+    root.textContent = error.message || "Search failed.";
   }
 });
 

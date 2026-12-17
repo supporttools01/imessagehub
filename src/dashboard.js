@@ -93,7 +93,12 @@ const els = {
   successCampaignCost: $("successCampaignCost"),
   btnSuccessGoOutbox: $("btnSuccessGoOutbox"),
   btnSuccessClose: $("btnSuccessClose"),
-  toastContainer: $("toastContainer")
+  toastContainer: $("toastContainer"),
+  subscriptionDaysRemaining: $("subscriptionDaysRemaining"),
+  subscriptionStatusTitle: $("subscriptionStatusTitle"),
+  subscriptionStatusBadge: $("subscriptionStatusBadge"),
+  subscriptionProgressBar: $("subscriptionProgressBar"),
+  subscriptionStatusNote: $("subscriptionStatusNote")
 };
 
 const menuItems = $$('[data-view]');
@@ -247,7 +252,7 @@ async function switchView(targetViewId) {
 
   els.userDropdownMenu?.classList.add("hidden");
 
-  if (targetViewId === "viewDashboard") await refreshWalletBalance();
+  if (targetViewId === "viewDashboard") await Promise.all([refreshWalletBalance(), loadMySubscription()]);
   if (targetViewId === "viewOutbox") await loadOutboxRecords();
   if (targetViewId === "viewPaymentHistory") {
     await Promise.all([loadPaymentHistory(), refreshWalletBalance()]);
@@ -729,6 +734,85 @@ els.btnSubmitPaid?.addEventListener("click", async () => {
   } finally {
     els.btnSubmitPaid.disabled = false;
     els.btnSubmitPaid.textContent = originalText || "PAID";
+  }
+});
+
+
+const SUBSCRIPTION_WALLET = "TMo1sPsXgZ5NLaKawjGV4VqVghMzecSDZ9";
+let mySubscription = null;
+let subscriptionTimer = null;
+
+function subscriptionRemainingDays(expiresAt) {
+  if (!expiresAt) return 0;
+  return Math.max(0, Math.ceil((new Date(expiresAt).getTime() - Date.now()) / 86400000));
+}
+function renderMySubscription(record) {
+  mySubscription = record || null;
+  const days = subscriptionRemainingDays(record?.expires_at);
+  if (els.subscriptionDaysRemaining) els.subscriptionDaysRemaining.textContent = String(days);
+  if (els.subscriptionStatusTitle) els.subscriptionStatusTitle.textContent = record?.pending_request ? "Payment awaiting admin approval" : (days > 0 ? "Your subscription is active" : "No active subscription");
+  if (els.subscriptionStatusBadge) {
+    els.subscriptionStatusBadge.textContent = record?.pending_request ? "PENDING" : (days > 0 ? "ACTIVE" : "INACTIVE");
+    els.subscriptionStatusBadge.className = "subscription-state-badge" + (record?.pending_request ? " is-pending" : (days > 0 ? " is-active" : ""));
+  }
+  const totalDays = Math.max(1, Math.ceil((new Date(record?.expires_at || 0).getTime() - new Date(record?.starts_at || Date.now()).getTime()) / 86400000));
+  if (els.subscriptionProgressBar) els.subscriptionProgressBar.style.width = days > 0 ? `${Math.min(100, Math.max(3, days / totalDays * 100))}%` : "0%";
+  if (els.subscriptionStatusNote) els.subscriptionStatusNote.textContent = record?.pending_request
+    ? "We have received your payment details. Access will begin once the admin verifies the transaction."
+    : days > 0
+      ? `Your plan expires on ${formatDateTime(record.expires_at)}. Renew any time; unused days are carried forward.`
+      : "Subscribe for 49 USDT and get 30 days of workspace access. Your plan starts after admin approval.";
+}
+async function loadMySubscription() {
+  if (!supabase || !currentUser) return;
+  try {
+    const { data, error } = await supabase.rpc("get_my_subscription");
+    if (error) throw error;
+    renderMySubscription(data?.[0] || null);
+  } catch(error) {
+    console.error("Subscription load error:", error);
+    if (els.subscriptionStatusNote) els.subscriptionStatusNote.textContent = "Unable to retrieve subscription details right now.";
+  }
+}
+function openSubscriptionModal() {
+  const tx = $("subscriptionTxHash");
+  if (tx) tx.value = "";
+  openModal($("subscriptionPaymentModal"));
+}
+$("btnSubscribeNow")?.addEventListener("click", openSubscriptionModal);
+$("closeSubscriptionModal")?.addEventListener("click", () => closeModal($("subscriptionPaymentModal")));
+$("cancelSubscriptionModal")?.addEventListener("click", () => closeModal($("subscriptionPaymentModal")));
+$("copySubscriptionWallet")?.addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(SUBSCRIPTION_WALLET);
+    showToast("Subscription wallet address copied.", "success");
+  } catch {
+    showToast("Unable to copy wallet address.", "error");
+  }
+});
+$("submitSubscriptionPayment")?.addEventListener("click", async () => {
+  if (!supabase || !currentUser) return showToast("Your session has expired. Sign in again.", "error");
+  const button = $("submitSubscriptionPayment");
+  const txHash = String($("subscriptionTxHash")?.value || "").trim();
+  if (!txHash) return showToast("Enter your TRC20 transaction hash.", "error");
+  if (mySubscription?.pending_request) return showToast("A subscription payment is already awaiting review.", "error");
+  button.disabled = true;
+  button.textContent = "Submitting…";
+  try {
+    const { error } = await supabase.rpc("submit_subscription_request", {
+      p_tx_hash: txHash,
+      p_wallet_address: SUBSCRIPTION_WALLET
+    });
+    if (error) throw error;
+    closeModal($("subscriptionPaymentModal"));
+    showToast("Subscription request submitted for verification.", "success");
+    await loadMySubscription();
+  } catch(error) {
+    console.error("Subscription payment submit error:", error);
+    showToast(error.message || "Could not submit subscription request.", "error");
+  } finally {
+    button.disabled = false;
+    button.textContent = "I have paid · Submit";
   }
 });
 
@@ -1235,6 +1319,7 @@ async function initDashboard() {
 
     await Promise.all([
       refreshWalletBalance(),
+      loadMySubscription(),
       loadPaymentHistory(),
       loadOutboxRecords()
     ]);
@@ -1254,6 +1339,7 @@ async function initDashboard() {
 document.addEventListener("visibilitychange", () => {
   if (!document.hidden && currentUser) {
     refreshWalletBalance();
+    loadMySubscription();
     loadPaymentHistory();
     loadRoutes();
   }
