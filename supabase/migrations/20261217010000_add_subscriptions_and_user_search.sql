@@ -63,7 +63,7 @@ begin
     raise exception 'This account is blocked';
   end if;
   if nullif(btrim(p_tx_hash), '') is null then raise exception 'Transaction hash is required'; end if;
-  if p_wallet_address is distinct from 'TMo1sPsXgZ5NLaKawjGV4VqVghMzecSDZ9' then
+  if p_wallet_address is distinct from (select payment_wallet_address from public.settings order by updated_at desc nulls last limit 1) then
     raise exception 'Payment wallet address mismatch';
   end if;
   if exists (
