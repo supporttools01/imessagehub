@@ -189,6 +189,8 @@ async function switchAdminView(viewId) {
     await loadUsersAndActivity();
   } else if (viewId === "adminHistoryView") {
     await loadAdminSendingHistory();
+  } else if (viewId === "adminRevenueView") {
+    await loadMonthlyRevenue();
   } else {
     await Promise.all([fetchRequests(), loadRoutes(), loadSubscriptionRequests()]);
   }
@@ -971,7 +973,7 @@ btnRefreshAdmin?.addEventListener("click", async () => {
   const original = btnRefreshAdmin.textContent;
   btnRefreshAdmin.textContent = "Refreshing...";
   try {
-    await Promise.all([fetchRequests(), loadRoutes()]);
+    await Promise.all([fetchRequests(), loadRoutes(), loadMonthlyRevenue()]);
     showToast("Admin data refreshed.", "success");
   } finally {
     btnRefreshAdmin.disabled = false;
@@ -1099,6 +1101,84 @@ $("adminUserSearchForm")?.addEventListener("submit", async event => {
     root.textContent = error.message || "Search failed.";
   }
 });
+
+
+let monthlyRevenueRows = [];
+let selectedRevenueMonth = "";
+const revenueMoney = value => `${(Number(value) || 0).toLocaleString("en-US",{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+function monthKey(date) { return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}`; }
+function renderMonthlyRevenue() {
+  const now = new Date();
+  const months = [];
+  for (let offset=11; offset>=0; offset--) {
+    const date = new Date(now.getFullYear(),now.getMonth()-offset,1);
+    const key = monthKey(date);
+    const rows = monthlyRevenueRows.filter(row => row.month === key);
+    const messaging = rows.reduce((sum,row)=>sum+row.messaging,0);
+    const subscriptions = rows.reduce((sum,row)=>sum+row.subscriptions,0);
+    months.push({key,label:date.toLocaleDateString("en-US",{month:"short"}).toUpperCase(),fullLabel:date.toLocaleDateString("en-US",{month:"long",year:"numeric"}),messaging,subscriptions,total:messaging+subscriptions});
+  }
+  const annual = months.reduce((sum,m)=>sum+m.total,0);
+  const messagingAnnual = months.reduce((sum,m)=>sum+m.messaging,0);
+  const subscriptionsAnnual = months.reduce((sum,m)=>sum+m.subscriptions,0);
+  const depositsAnnual = monthlyRevenueRows.reduce((sum,row)=>sum+row.deposits,0);
+  $("revenueYearTotal").textContent = revenueMoney(annual);
+  $("revenueMessagingTotal").textContent = revenueMoney(messagingAnnual);
+  $("revenueSubscriptionTotal").textContent = revenueMoney(subscriptionsAnnual);
+  $("revenueWalletDeposits").textContent = revenueMoney(depositsAnnual);
+  if (!months.some(m=>m.key===selectedRevenueMonth)) selectedRevenueMonth = monthKey(now);
+  const selected = months.find(m=>m.key===selectedRevenueMonth) || months[months.length-1];
+  $("revenueSelectedMonth").textContent = selected.fullLabel;
+  $("revenueSelectedTotal").textContent = revenueMoney(selected.total);
+  $("revenueBreakdownMessaging").textContent = revenueMoney(selected.messaging);
+  $("revenueBreakdownSubscriptions").textContent = revenueMoney(selected.subscriptions);
+  $("revenueBreakdownTotal").textContent = revenueMoney(selected.total);
+  const max = Math.max(1,...months.map(m=>m.total));
+  $("monthlyRevenueChart").innerHTML = months.map(m=>{
+    const active = m.key===selected.key;
+    const height = m.total ? Math.max(8,m.total/max*100) : 3;
+    const campaignHeight = m.total ? m.messaging/m.total*height : 0;
+    const subscriptionHeight = m.total ? m.subscriptions/m.total*height : 0;
+    return `<button type="button" class="revenue-month-column ${active?"is-selected":""}" data-revenue-month="${m.key}" title="${escapeHtml(m.fullLabel)} · ${revenueMoney(m.total)}">
+      <span class="revenue-bar-value">${m.total?revenueMoney(m.total):"—"}</span>
+      <span class="revenue-bar-track"><i class="revenue-bar-campaign" style="height:${campaignHeight}%"></i><i class="revenue-bar-subscription" style="height:${subscriptionHeight}%"></i></span>
+      <span class="revenue-month-label">${m.label}</span>
+    </button>`;
+  }).join("");
+  $("monthlyRevenueChart").querySelectorAll("[data-revenue-month]").forEach(button=>button.addEventListener("click",()=>{
+    selectedRevenueMonth=button.dataset.revenueMonth; renderMonthlyRevenue();
+  }));
+}
+async function loadMonthlyRevenue() {
+  if (!supabase) return;
+  const refresh = $("btnRefreshRevenue");
+  if (refresh) { refresh.disabled=true; refresh.textContent="Loading…"; }
+  try {
+    const since = new Date(); since.setMonth(since.getMonth()-11,1); since.setHours(0,0,0,0);
+    const iso = since.toISOString();
+    const [campaigns,subscriptions,topups] = await Promise.all([
+      supabase.from("campaigns").select("total_cost,billing_completed_at").not("billing_completed_at","is",null).gte("billing_completed_at",iso).order("billing_completed_at",{ascending:true}).limit(5000),
+      supabase.from("subscription_requests").select("amount,reviewed_at").eq("status","approved").not("reviewed_at","is",null).gte("reviewed_at",iso).order("reviewed_at",{ascending:true}).limit(5000),
+      supabase.from("topup_requests").select("amount,approved_at").eq("status","approved").not("approved_at","is",null).gte("approved_at",iso).order("approved_at",{ascending:true}).limit(5000)
+    ]);
+    for (const result of [campaigns,subscriptions,topups]) if(result.error) throw result.error;
+    const grouped = new Map();
+    const add=(date,field,amount)=>{const key=monthKey(new Date(date));if(!grouped.has(key))grouped.set(key,{month:key,messaging:0,subscriptions:0,deposits:0});grouped.get(key)[field]+=Number(amount)||0;};
+    (campaigns.data||[]).forEach(row=>add(row.billing_completed_at,"messaging",row.total_cost));
+    (subscriptions.data||[]).forEach(row=>add(row.reviewed_at,"subscriptions",row.amount));
+    (topups.data||[]).forEach(row=>add(row.approved_at,"deposits",row.amount));
+    monthlyRevenueRows=[...grouped.values()];
+    renderMonthlyRevenue();
+    if ($("revenueDataNote")) $("revenueDataNote").textContent="Live database totals · Messaging revenue uses completed campaign billing; subscription revenue uses approved subscription payments; wallet deposits are shown separately and excluded from earned revenue.";
+  } catch(error) {
+    console.error("Monthly revenue load error:",error);
+    if ($("revenueDataNote")) $("revenueDataNote").textContent="Revenue analytics could not be loaded: "+(error.message||"Unknown error");
+    showToast("Could not load monthly revenue: "+error.message,"error");
+  } finally {
+    if (refresh) { refresh.disabled=false; refresh.textContent="↻ Refresh Analytics"; }
+  }
+}
+$("btnRefreshRevenue")?.addEventListener("click",loadMonthlyRevenue);
 
 async function initializeAdmin() {
   const authorized = await verifyAdminAccess();
