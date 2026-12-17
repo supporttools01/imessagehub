@@ -934,7 +934,7 @@ function renderOutboxRecords(records) {
         <td colspan="9" style="padding:16px 14px;background:#f7f9fc;border-top:1px solid #dbe3ef;">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
             <strong style="font-size:13px;color:#172033;">Campaign sending result</strong>
-            <span class="status-pill ${finalized ? "status-success" : "}" style="font-size:11px;">${finalized ? "RESULT FINALIZED" : (delivered + failed + sent > 0 ? "RESULT UPDATED" : "AWAITING ADMIN RESULT")}</span>
+            <span class="status-pill ${finalized ? "status-success" : ""}" style="font-size:11px;">${finalized ? "RESULT FINALIZED" : (delivered + failed + sent > 0 ? "RESULT UPDATED" : "AWAITING ADMIN RESULT")}</span>
           </div>
           <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px;">
             <span style="font-size:12px;color:#334155;"><b>${total.toLocaleString()}</b> Total</span>
