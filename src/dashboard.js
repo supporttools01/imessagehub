@@ -933,6 +933,7 @@ function renderOutboxRecords(records) {
       const deliveredPct = total ? Math.min(100, delivered / total * 100) : 0;
       const failedPct = total ? Math.min(100, failed / total * 100) : 0;
       const sentPct = total ? Math.min(100, sent / total * 100) : 0;
+      const sentPendingDeliveryPct = total ? Math.min(100, sentPendingDelivery / total * 100) : 0;
       const resultRow = document.createElement("tr");
       resultRow.className = "outbox-campaign-result-row";
       resultRow.innerHTML = `
@@ -950,7 +951,7 @@ function renderOutboxRecords(records) {
           <div role="img" aria-label="Delivery ${deliveredPct.toFixed(1)} percent, failed ${failedPct.toFixed(1)} percent, sent ${sentPct.toFixed(1)} percent" style="height:9px;border-radius:99px;overflow:hidden;background:#e2e8f0;display:flex;">
             <span style="width:${deliveredPct}%;background:#16a34a;"></span>
             <span style="width:${failedPct}%;background:#dc2626;"></span>
-            <span style="width:${sentPct}%;background:#64748b;"></span>
+            <span style="width:${sentPendingDeliveryPct}%;background:#64748b;"></span>
           </div>
           ${!finalized && delivered + failed + sent === 0 ? '<small style="display:block;margin-top:8px;color:#64748b;">Your admin has not entered the final delivery and failure counts yet.</small>' : ""}
         </td>`;
