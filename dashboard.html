@@ -23,6 +23,7 @@
   <link rel="stylesheet" href="/route-activation.css" />
   <script src="/ios-payment.js?v=20261013-qrfix" defer></script>
   <link rel="stylesheet" href="/brand-system.css?v=20261217">
+  <link rel="stylesheet" href="/subscription-page.css?v=20261217">
 </head>
 
 <body>
@@ -67,7 +68,7 @@
         <span>Top Up Balance</span>
       </button>
 
-      <button class="menu-item" id="btnSidebarSubscription" type="button">
+      <button class="menu-item" id="btnSidebarSubscription" data-view="viewSubscription" type="button">
         <span class="menu-icon">✦</span>
         <span>Subscription</span>
       </button>
@@ -358,27 +359,55 @@
         </div>
 
 
-        <section class="subscription-hero" aria-labelledby="subscriptionTitle">
-  <div class="subscription-orbit subscription-orbit-one"></div><div class="subscription-orbit subscription-orbit-two"></div>
-  <div class="subscription-hero-copy">
-    <span class="subscription-kicker">IMESSAGE HUB · MEMBER ACCESS</span>
-    <h2 id="subscriptionTitle">Unlock your full workspace</h2>
-    <p>Keep your account active with uninterrupted access to your messaging workspace.</p>
-    <div class="subscription-price"><strong>49</strong><span>USDT <small>/ 30 days</small></span></div>
-    <button id="btnSubscribeNow" class="subscription-cta" type="button">Subscribe now <span>→</span></button>
-  </div>
-  <div class="subscription-art" aria-hidden="true">
-    <div class="subscription-ring"></div><div class="subscription-cube">✦</div>
-    <div class="subscription-float subscription-float-top">✧ Premium access</div>
-    <div class="subscription-float subscription-float-bottom">30 days · 49 USDT</div>
-  </div>
-</section>
-<section class="subscription-status-card" aria-live="polite">
-  <div class="subscription-status-head"><div><span class="subscription-kicker">YOUR PLAN</span><h3 id="subscriptionStatusTitle">Checking subscription…</h3></div><span id="subscriptionStatusBadge" class="subscription-state-badge">LOADING</span></div>
-  <div class="subscription-countdown"><strong id="subscriptionDaysRemaining">—</strong><span>days remaining</span></div>
-  <div class="subscription-progress"><i id="subscriptionProgressBar"></i></div>
-  <p id="subscriptionStatusNote">Your subscription status will appear here.</p>
-</section>
+              <!-- ================= SUBSCRIPTION ================= -->
+      <section id="viewSubscription" class="view-panel hidden subscription-page">
+        <div class="subscription-page-shell">
+          <div class="subscription-page-heading">
+            <span class="subscription-kicker">IMESSAGE HUB · MEMBERSHIP</span>
+            <h1>Your workspace.<br><span>Without limits.</span></h1>
+            <p>Keep your messaging operations running with uninterrupted premium access.</p>
+          </div>
+          <div class="subscription-layout">
+            <article class="subscription-plan-card">
+              <div class="subscription-plan-top">
+                <span class="subscription-plan-label">PREMIUM ACCESS</span>
+                <span class="subscription-plan-chip"><i></i> 30-DAY PLAN</span>
+              </div>
+              <div class="subscription-plan-price"><span class="currency">USDT</span><strong>49</strong><span class="period">/ 30 days</span></div>
+              <p class="subscription-plan-description">One simple plan for your complete iMessage Hub workspace.</p>
+              <ul class="subscription-benefits">
+                <li><span>✓</span> Full messaging workspace access</li>
+                <li><span>✓</span> Campaigns, outbox and reports</li>
+                <li><span>✓</span> Wallet and account dashboard</li>
+                <li><span>✓</span> Renewals extend your active plan</li>
+                <li><span>✓</span> Admin-verified payment protection</li>
+              </ul>
+              <button id="btnSubscribeNow" class="subscription-cta" type="button">Get started <span>↗</span></button>
+              <div class="subscription-secure-note"><span>✦</span> Secure USDT TRC20 payment · Admin approval required</div>
+              <div class="subscription-card-glow" aria-hidden="true"></div>
+            </article>
+            <aside class="subscription-plan-side">
+              <section class="subscription-status-card" aria-live="polite">
+                <div class="subscription-status-head">
+                  <div><span class="subscription-kicker">YOUR PLAN</span><h3 id="subscriptionStatusTitle">Checking subscription…</h3></div>
+                  <span id="subscriptionStatusBadge" class="subscription-state-badge">LOADING</span>
+                </div>
+                <div class="subscription-countdown"><strong id="subscriptionDaysRemaining">—</strong><span>days remaining</span></div>
+                <div class="subscription-progress"><i id="subscriptionProgressBar"></i></div>
+                <p id="subscriptionStatusNote">Your subscription status will appear here.</p>
+              </section>
+              <section class="subscription-how-card">
+                <span class="subscription-kicker">HOW IT WORKS</span>
+                <div class="subscription-step"><b>01</b><div><strong>Make payment</strong><p>Send 49 USDT using the TRC20 network.</p></div></div>
+                <div class="subscription-step"><b>02</b><div><strong>Submit transaction ID</strong><p>Paste your transaction hash in the secure payment form.</p></div></div>
+                <div class="subscription-step"><b>03</b><div><strong>Get activated</strong><p>Your 30-day access starts after admin approval.</p></div></div>
+              </section>
+            </aside>
+          </div>
+          <p class="subscription-page-footnote">Your current access and payment status are always shown here. Please allow admin verification before your plan is activated.</p>
+        </div>
+      </section>
+
 <div id="subscriptionPaymentModal" class="modal-overlay hidden">
   <div class="modal-card">
     <button id="closeSubscriptionModal" class="modal-close" type="button" aria-label="Close">×</button>
