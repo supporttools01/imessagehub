@@ -777,8 +777,14 @@ async function loadMySubscription() {
 function openSubscriptionModal() {
   const tx = $("subscriptionTxHash");
   if (tx) tx.value = "";
+  const email = $("subscriptionUserEmail");
+  if (email) email.value = currentUser?.email || "";
   openModal($("subscriptionPaymentModal"));
 }
+$("btnSidebarSubscription")?.addEventListener("click", async () => {
+  await switchView("viewDashboard");
+  openSubscriptionModal();
+});
 $("btnSubscribeNow")?.addEventListener("click", openSubscriptionModal);
 $("closeSubscriptionModal")?.addEventListener("click", () => closeModal($("subscriptionPaymentModal")));
 $("cancelSubscriptionModal")?.addEventListener("click", () => closeModal($("subscriptionPaymentModal")));
