@@ -914,8 +914,44 @@ function renderOutboxRecords(records) {
 
   els.outboxNoDataNotice?.classList.add("hidden");
 
+  const renderedCampaigns = new Set();
   records.forEach((record) => {
     const campaign = record.campaigns || {};
+    const campaignId = campaign.id || record.campaign_id || "";
+    if (campaignId && !renderedCampaigns.has(campaignId)) {
+      renderedCampaigns.add(campaignId);
+      const total = Math.max(0, Number(campaign.total_recipients || campaign.recipient_count) || 0);
+      const delivered = Math.max(0, Number(campaign.delivered_count) || 0);
+      const failed = Math.max(0, Number(campaign.failed_count) || 0);
+      const sent = Math.max(0, Number(campaign.sent_count) || 0);
+      const finalized = ["sent", "completed"].includes(String(campaign.status || "").toLowerCase());
+      const deliveredPct = total ? Math.min(100, delivered / total * 100) : 0;
+      const failedPct = total ? Math.min(100, failed / total * 100) : 0;
+      const sentPct = total ? Math.min(100, sent / total * 100) : 0;
+      const resultRow = document.createElement("tr");
+      resultRow.className = "outbox-campaign-result-row";
+      resultRow.innerHTML = `
+        <td colspan="9" style="padding:16px 14px;background:#f7f9fc;border-top:1px solid #dbe3ef;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px;">
+            <strong style="font-size:13px;color:#172033;">Campaign sending result</strong>
+            <span class="status-pill ${finalized ? "status-success" : "}" style="font-size:11px;">${finalized ? "RESULT FINALIZED" : (delivered + failed + sent > 0 ? "RESULT UPDATED" : "AWAITING ADMIN RESULT")}</span>
+          </div>
+          <div style="display:flex;gap:18px;flex-wrap:wrap;margin-bottom:10px;">
+            <span style="font-size:12px;color:#334155;"><b>${total.toLocaleString()}</b> Total</span>
+            <span style="font-size:12px;color:#15803d;"><b>${delivered.toLocaleString()}</b> Delivered · <b>${deliveredPct.toFixed(1)}%</b></span>
+            <span style="font-size:12px;color:#dc2626;"><b>${failed.toLocaleString()}</b> Failed · <b>${failedPct.toFixed(1)}%</b></span>
+            <span style="font-size:12px;color:#475569;"><b>${sent.toLocaleString()}</b> Sent · <b>${sentPct.toFixed(1)}%</b></span>
+          </div>
+          <div role="img" aria-label="Delivery ${deliveredPct.toFixed(1)} percent, failed ${failedPct.toFixed(1)} percent, sent ${sentPct.toFixed(1)} percent" style="height:9px;border-radius:99px;overflow:hidden;background:#e2e8f0;display:flex;">
+            <span style="width:${deliveredPct}%;background:#16a34a;"></span>
+            <span style="width:${failedPct}%;background:#dc2626;"></span>
+            <span style="width:${sentPct}%;background:#64748b;"></span>
+          </div>
+          ${!finalized && delivered + failed + sent === 0 ? '<small style="display:block;margin-top:8px;color:#64748b;">Your admin has not entered the final delivery and failure counts yet.</small>' : ""}
+        </td>`;
+      els.outboxRecordsTbody.appendChild(resultRow);
+    }
+
     const route = routeById.get(campaign.route_id);
     const routeName = route?.displayName || "Route";
     const perMessageCost = outboxRecordCost(record);
@@ -1030,6 +1066,9 @@ async function loadOutboxRecords() {
         total_cost,
         total_recipients,
         recipient_count,
+        delivered_count,
+        failed_count,
+        sent_count,
         status,
         created_at
       )
